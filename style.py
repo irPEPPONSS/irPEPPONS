@@ -176,7 +176,7 @@ def apply(root, rd, wr):
     edit('Controls/LaunchGameCard.xaml.cs', (r', PortraitKey: RunnerIds\.\w+', ''))
 
     # sidebar footer: only our Discord (and Quit); no donation, GitHub or discussions buttons
-    edit('MainWindow.xaml.cs', (r'https://discord\.(gg|com/invite)/\w+', 'https://discord.gg/qW4FHTBNdF'))
+    edit('MainWindow.xaml.cs', (r'https://discord\.(gg|com/invite)/\w+', 'https://discord.gg/dh56xmFJv'))
     edit('MainWindow.xaml',
          (r'<Button x:Name="(CoffeeButton|GithubPageButton|DiscussionsButton)"', r'<Button x:Name="\1" Visibility="Collapsed"'),
          (r'(x:Name="DiscordButton"[^>]*?Margin=")78,2,0,0', r'\g<1>0,2,0,0'),
