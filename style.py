@@ -174,3 +174,17 @@ def apply(root, rd, wr):
 \1'''))
     # each runner uses its own portrait, not another runner's
     edit('Controls/LaunchGameCard.xaml.cs', (r', PortraitKey: RunnerIds\.\w+', ''))
+
+    # sidebar footer: only our Discord (and Quit); no donation, GitHub or discussions buttons
+    edit('MainWindow.xaml.cs', (r'https://discord\.(gg|com/invite)/\w+', 'https://discord.gg/pk4rFtXUr6'))
+    edit('MainWindow.xaml',
+         (r'<Button x:Name="(CoffeeButton|GithubPageButton|DiscussionsButton)"', r'<Button x:Name="\1" Visibility="Collapsed"'),
+         (r'(x:Name="DiscordButton"[^>]*?Margin=")78,2,0,0', r'\g<1>0,2,0,0'),
+         (r'through the questions and requests link in the bottom left\.', 'on our Discord.'))
+    edit('MainWindow.Sidebar.cs',
+         (r'collapsed \? 148 : 36', 'collapsed ? 76 : 36'),
+         (r'(DiscordButton, collapsed \? new Thickness\(0, )76(, 0, 0\) : new Thickness\()78(, 2, 0, 0\))', r'\g<1>0\g<2>0\3'),
+         (r'(QuitButton, collapsed \? new Thickness\(0, )112', r'\g<1>40'))
+    edit('Services/Localizer.It.cs',
+         (r'(Want a new language in the launcher\? Send your language request )through the questions and requests link in the bottom left\. \|\|\| [^\n]*',
+          r'\1on our Discord. ||| Vuoi una nuova lingua nel launcher? Chiedila sul nostro Discord.'))
