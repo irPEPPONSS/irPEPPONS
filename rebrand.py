@@ -49,7 +49,7 @@ sub(U,'when (UsesMirror(ex) &&','when (repoHasMirror && UsesMirror(ex) &&')
 sub(U,'    private const string ExeName','    private static readonly bool repoHasMirror = false;\n    private const string ExeName')
 # the irPeppons logo and icon, beside this script
 here=pathlib.Path(__file__).resolve().parent/'assets'
-for a,b in(('logo.png','logo.png'),('logo.ico','americas-logo.ico')):
+for a,b in(('logo.png','logo.png'),('logo.ico','americas-logo.ico'),('background.jpg','background.jpg')):
     assert (root/'assets'/b).is_file(),b
     (root/'assets'/b).write_bytes((here/a).read_bytes())
 # release notes shown in the launcher: the name only, links stay valid
@@ -57,4 +57,5 @@ for p in (root.parent.parent/'release-notes').glob('*.md'):
     t,b=rd(p); o=t
     t=re.sub(r'Americas Launcher|(?<![/\w.-])AmericasLauncher(?![\w-])','irPeppons',t)
     if t!=o: wr(p,t,b)
+sys.path.insert(0,str(here.parent)); import style; style.apply(root,rd,wr)
 print(n,'files')

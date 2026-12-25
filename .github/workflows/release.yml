@@ -50,7 +50,7 @@ jobs:
         run: |
           git clone -q --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM.git" upstream
           python rebrand.py upstream/src/AmericasLauncher "$GITHUB_REPOSITORY"
-          mkdir -p upstream/irPeppons && cp -r rebrand.py assets NOTICE.md upstream/irPeppons/
+          mkdir -p upstream/irPeppons && cp -r rebrand.py style.py assets NOTICE.md upstream/irPeppons/
           rm -rf upstream/.git
           (cd upstream && 7z a -bso0 ../sorgente.zip .)
           dotnet publish upstream/src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained true \
