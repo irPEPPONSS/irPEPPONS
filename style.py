@@ -120,3 +120,57 @@ def apply(root, rd, wr):
     edit('MainWindow.CoverArt.cs',
          (r'(\(double X, double Y, double Side\)\[\] Subjects =\s*\{).*?(\n    \};)', r'\1\n        ' + ', '.join('(%d, %d, %d)' % s[1:] for s in spots) + r',\2'),
          (r'(Known = new\(StringComparer.OrdinalIgnoreCase\)\s*\{).*?(\n    \};)', r'\1\n        ' + ', '.join('[RunnerIds.%s] = %d' % (s[0], i) for i, s in enumerate(spots)) + r',\2'))
+
+    # The user's own pictures: an optional "grafica" folder beside the exe (cover.*, home.*, miniature.txt) wins over
+    # the built-in art. It is never part of a release, so updates leave it alone.
+    edit('MainWindow.Setup.cs',
+         (r'(    private static System\.Windows\.Media\.Imaging\.BitmapImage\? ReadCoverArt\(\)\s*\{\n)', r'''    /// <summary>A picture from the "grafica" folder beside the launcher, or null.</summary>
+    private static System.Windows.Media.Imaging.BitmapImage? ReadOwnArt(string name)
+    {
+        foreach (var ext in new[] { ".jpg", ".png" })
+        {
+            try
+            {
+                var file = Path.Combine(AppContext.BaseDirectory, "grafica", name + ext);
+                if (!File.Exists(file)) continue;
+                using var stream = File.OpenRead(file);
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch (Exception) { /* unreadable: the built-in art is used */ }
+        }
+        return null;
+    }
+
+\1        if (ReadOwnArt("cover") is { } own) return own;
+'''),
+         (r'new System\.Windows\.Media\.ImageBrush\(new System\.Windows\.Media\.Imaging\.BitmapImage\(\s*new Uri\("pack://application:,,,/irPeppons;component/assets/background\.jpg"\)\)\)',
+          'new System.Windows.Media.ImageBrush(ReadOwnArt("home") ?? new System.Windows.Media.Imaging.BitmapImage(\n            new Uri("pack://application:,,,/irPeppons;component/assets/background.jpg")))'))
+    edit('MainWindow.CoverArt.cs',
+         (r'(        var \(x, y, side\) = )(Subjects\[[^;]*);', r'\1Own.Value.TryGetValue(key, out var own) ? own : \2;'),
+         (r'(    private static readonly Dictionary<string, ImageBrush> Cache)', r'''    // grafica\\\\miniature.txt: one "runner x y side" per line, in the same 1672x941 units
+    private static readonly Lazy<Dictionary<string, (double, double, double)>> Own = new(() =>
+    {
+        var spots = new Dictionary<string, (double, double, double)>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var line in System.IO.File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory, "grafica", "miniature.txt")))
+            {
+                var p = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (p.Length == 4 && double.TryParse(p[1], CultureInfo.InvariantCulture, out var x)
+                    && double.TryParse(p[2], CultureInfo.InvariantCulture, out var y)
+                    && double.TryParse(p[3], CultureInfo.InvariantCulture, out var s) && s > 0) spots[p[0]] = (x, y, s);
+            }
+        }
+        catch (Exception) { /* none */ }
+        return spots;
+    });
+
+\1'''))
+    # each runner uses its own portrait, not another runner's
+    edit('Controls/LaunchGameCard.xaml.cs', (r', PortraitKey: RunnerIds\.\w+', ''))
