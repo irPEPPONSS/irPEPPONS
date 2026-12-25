@@ -47,4 +47,9 @@ sub(U,'Repo = "isaac-btw/AmericasLauncher"','Repo = "'+repo+'"')
 # the mirror only has the original's releases
 sub(U,'when (UsesMirror(ex) &&','when (repoHasMirror && UsesMirror(ex) &&')
 sub(U,'    private const string ExeName','    private static readonly bool repoHasMirror = false;\n    private const string ExeName')
+# the irPeppons logo and icon, beside this script
+here=pathlib.Path(__file__).resolve().parent/'assets'
+for a,b in(('logo.png','logo.png'),('logo.ico','americas-logo.ico')):
+    assert (root/'assets'/b).is_file(),b
+    (root/'assets'/b).write_bytes((here/a).read_bytes())
 print(n,'files')
