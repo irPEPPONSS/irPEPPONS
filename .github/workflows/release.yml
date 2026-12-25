@@ -1,6 +1,6 @@
 name: Pubblica irPeppons
 
-# Cerca una nuova versione di AmericasLauncher, la rinomina in irPeppons, la compila e la pubblica.
+# Compila e pubblica irPeppons quando c'e' una nuova versione del codice di base (vedi NOTICE.md).
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -50,14 +50,14 @@ jobs:
         run: |
           git clone -q --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM.git" upstream
           python rebrand.py upstream/src/AmericasLauncher "$GITHUB_REPOSITORY"
-          mkdir -p upstream/irPeppons && cp -r rebrand.py assets upstream/irPeppons/
+          mkdir -p upstream/irPeppons && cp -r rebrand.py assets NOTICE.md upstream/irPeppons/
           rm -rf upstream/.git
           (cd upstream && 7z a -bso0 ../sorgente.zip .)
           dotnet publish upstream/src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained true \
             -p:Version="${TAG#v}" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
           test -f publish/irPeppons.exe
           cp upstream/LICENSE publish/LICENSE.txt
-          cp README.md publish/LEGGIMI.txt
+          cp NOTICE.md publish/NOTICE.txt
           (cd publish && 7z a -bso0 "../irPeppons-$TAG-win-x64.zip" .)
 
       - name: Pubblica
@@ -65,9 +65,10 @@ jobs:
         env:
           TAG: ${{ steps.v.outputs.tag }}
         run: |
-          printf '%s\n' "irPeppons $TAG, versione modificata di [AmericasLauncher $TAG](https://github.com/$UPSTREAM/releases/tag/$TAG)." "" "Il codice sorgente modificato e' in sorgente.zip (GPL-3.0)." > note.md
+          printf '%s\n' "Scarica irPeppons-$TAG-win-x64.zip, estrailo e avvia irPeppons.exe." "" "Codice sorgente in sorgente.zip. Licenza GPL-3.0, crediti in [NOTICE](https://github.com/$GITHUB_REPOSITORY/blob/main/NOTICE.md)." > note.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "irPeppons-$TAG-win-x64.zip" sorgente.zip --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file note.md --repo "$GITHUB_REPOSITORY"
             exit 0
           fi
           gh release create "$TAG" "irPeppons-$TAG-win-x64.zip" sorgente.zip --repo "$GITHUB_REPOSITORY" --title "irPeppons $TAG" --notes-file note.md

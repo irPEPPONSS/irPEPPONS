@@ -1,9 +1,19 @@
-# irPeppons
+<p align="center"><img src="assets/logo.png" alt="irPeppons" width="180"></p>
 
-Versione modificata, non ufficiale, di [AmericasLauncher](https://github.com/isaac-btw/AmericasLauncher) di isaac-btw e collaboratori.
+<h1 align="center">irPeppons</h1>
 
-**Modifiche:** nome e logo cambiati in irPeppons; aggiornamento automatico sempre attivo, che installa solo le versioni pubblicate in questo repository.
+<p align="center"><b><a href="https://github.com/irPEPPONSS/irPEPPONS/releases/latest">Scarica l'ultima versione</a></b></p>
 
-**Come funziona:** ogni 6 ore un workflow controlla se esiste una nuova versione di AmericasLauncher, applica `rebrand.py`, la compila e la pubblica nelle Releases insieme al codice sorgente modificato (`sorgente.zip`).
+Launcher per Windows 10/11 (64 bit) che installa, aggiorna e avvia i runner del gioco sul tuo PC.
 
-**Licenza:** GPL-3.0, come l'originale. Vedi il file LICENSE.
+## Installazione
+
+1. Scarica `irPeppons-vX.Y.Z-win-x64.zip` dalle [Releases](https://github.com/irPEPPONSS/irPEPPONS/releases/latest).
+2. Estrai lo zip in una cartella e avvia `irPeppons.exe`.
+3. Scegli la cartella del gioco, scegli un runner e premi **Installa**.
+
+Il launcher si aggiorna da solo all'avvio. Non include e non scarica giochi: serve una copia che possiedi legalmente.
+
+## Licenza
+
+GPL-3.0, vedi [LICENSE](LICENSE). Crediti del progetto in [NOTICE](NOTICE.md).

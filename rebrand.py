@@ -52,4 +52,9 @@ here=pathlib.Path(__file__).resolve().parent/'assets'
 for a,b in(('logo.png','logo.png'),('logo.ico','americas-logo.ico')):
     assert (root/'assets'/b).is_file(),b
     (root/'assets'/b).write_bytes((here/a).read_bytes())
+# release notes shown in the launcher: the name only, links stay valid
+for p in (root.parent.parent/'release-notes').glob('*.md'):
+    t,b=rd(p); o=t
+    t=re.sub(r'Americas Launcher|(?<![/\w.-])AmericasLauncher(?![\w-])','irPeppons',t)
+    if t!=o: wr(p,t,b)
 print(n,'files')
