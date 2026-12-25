@@ -1,0 +1,68 @@
+name: Pubblica irPeppons
+
+# Cerca una nuova versione di AmericasLauncher, la rinomina in irPeppons, la compila e la pubblica.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: isaac-btw/AmericasLauncher
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cerca una nuova versione
+        id: v
+        run: |
+          tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Tag non valido"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag e' gia' pubblicata"; echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.v.outputs.new == 'true'
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Rinomina e compila
+        if: steps.v.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          git clone -q --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM.git" upstream
+          python rebrand.py upstream/src/AmericasLauncher "$GITHUB_REPOSITORY"
+          cp rebrand.py upstream/
+          rm -rf upstream/.git
+          (cd upstream && 7z a -bso0 ../sorgente.zip .)
+          dotnet publish upstream/src/AmericasLauncher/AmericasLauncher.csproj -c Release -r win-x64 --self-contained true \
+            -p:Version="${TAG#v}" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
+          test -f publish/irPeppons.exe
+          cp upstream/LICENSE publish/LICENSE.txt
+          cp README.md publish/LEGGIMI.txt
+          (cd publish && 7z a -bso0 "../irPeppons-$TAG-win-x64.zip" .)
+
+      - name: Pubblica
+        if: steps.v.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          printf '%s\n' "irPeppons $TAG, versione modificata di [AmericasLauncher $TAG](https://github.com/$UPSTREAM/releases/tag/$TAG)." "" "Il codice sorgente modificato e' in sorgente.zip (GPL-3.0)." > note.md
+          gh release create "$TAG" "irPeppons-$TAG-win-x64.zip" sorgente.zip --repo "$GITHUB_REPOSITORY" --title "irPeppons $TAG" --notes-file note.md
