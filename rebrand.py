@@ -57,5 +57,9 @@ for p in (root.parent.parent/'release-notes').glob('*.md'):
     t,b=rd(p); o=t
     t=re.sub(r'Americas Launcher|(?<![/\w.-])AmericasLauncher(?![\w-])','irPeppons',t)
     if t!=o: wr(p,t,b)
+# cover art (runner banners, and the runner portraits that are cut from it)
+covers=root/'assets'/'covers'; covers.mkdir(exist_ok=True)
+for p in covers.glob('cover.*'): p.unlink()
+(covers/'cover.png').write_bytes((here/'cover.png').read_bytes())
 sys.path.insert(0,str(here.parent)); import style; style.apply(root,rd,wr)
 print(n,'files')

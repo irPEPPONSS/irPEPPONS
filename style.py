@@ -109,3 +109,14 @@ def apply(root, rd, wr):
     edit('WelcomeSetupWindow.xaml', (r'#C4212F', '#B45CFF'), (r'#8A3360', '#8A2BE2'), (r'#4A4F96', '#5B16B0'), (r'0B0B10', '07040C'))
     edit('MainWindow.Welcome.cs', (r'0xE0, 0x30, 0x3F', '0xD9, 0xB3, 0xFF'), (r'0x9B, 0x46, 0x80', '0x9A, 0x35, 0xF0'),
          (r'0x62, 0x69, 0xC0', '0x5B, 0x16, 0xB0'), (r'0x0B, 0x0B, 0x10', '0x07, 0x04, 0x0C'))
+
+    # runner portraits: close crops of our own cover art, one subject per runner
+    spots = [('Custom', 180, 215, 230), ('Custom2', 1080, 225, 330), ('Custom3', 1430, 170, 190), ('Darner', 1430, 170, 190), ('Sandbar', 1080, 225, 330),
+             ('Vodka', 455, 235, 215), ('VodkaRdna', 655, 120, 225), ('CnfCommunity', 440, 735, 210), ('CnfAmd', 1430, 170, 190), ('Bogdy', 910, 790, 260),
+             ('Lmb', 797, 440, 235), ('Tequila', 1510, 610, 190), ('FoxHound', 180, 215, 230), ('ReVictory', 1165, 485, 170), ('MiniXs', 1440, 640, 190),
+             ('CnfOriginal', 455, 235, 215), ('CnfGimzzy', 797, 440, 235)]
+    ids = '\n'.join(p.read_text('utf-8-sig') for p in (root / 'Models').glob('*.cs'))
+    spots = [s for s in spots if re.search(r'const string %s\b' % s[0], ids)]
+    edit('MainWindow.CoverArt.cs',
+         (r'(\(double X, double Y, double Side\)\[\] Subjects =\s*\{).*?(\n    \};)', r'\1\n        ' + ', '.join('(%d, %d, %d)' % s[1:] for s in spots) + r',\2'),
+         (r'(Known = new\(StringComparer.OrdinalIgnoreCase\)\s*\{).*?(\n    \};)', r'\1\n        ' + ', '.join('[RunnerIds.%s] = %d' % (s[0], i) for i, s in enumerate(spots)) + r',\2'))
